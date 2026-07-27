@@ -1,0 +1,417 @@
+{% extends 'base.html' %}
+
+{% block title %}Groups{% endblock %}
+
+{% block content %}
+
+<div class="groups-container">
+
+    <div style="margin-top: 100px;" class="groups-header">
+        <div>
+            <h2>Groups</h2>
+            <p>Discover communities and connect with people who share your interests.</p>
+        </div>
+
+        <a href="{% url 'create-group' %}" class="create-group-btn">
+            <i class="fas fa-plus"></i>
+            Create Group
+        </a>
+    </div>
+
+    {% if groups %}
+
+        <div class="groups-grid">
+
+            {% for group in groups %}
+
+                <div class="group-card">
+
+                    <a href="{{ group.get_url }}" class="group-image">
+                        <img src="{{ group.image.url }}" alt="{{ group.name }}">
+                    </a>
+
+                    <div class="group-content">
+
+                        <h3>
+                            <a href="{{ group.get_url }}">
+                                {{ group.name }}
+                            </a>
+                        </h3>
+
+                        <div class="group-meta">
+
+                            <span>
+                                <i class="fas fa-users"></i>
+                                {{ group.members.count }} Member{{ group.members.count|pluralize }}
+                            </span>
+
+                            <span>
+                                {% if group.is_private %}
+                                    <i class="fas fa-lock"></i>
+                                    Private
+                                {% else %}
+                                    <i class="fas fa-globe"></i>
+                                    Public
+                                {% endif %}
+                            </span>
+
+                        </div>
+
+                        <p class="group-description">
+                            {{ group.description|truncatechars:120 }}
+                        </p>
+
+                        <div class="group-actions">
+
+                            <a href="{{ group.get_url }}" class="view-group-btn">
+                                View Group
+                            </a>
+
+                            {% if request.user == group.owner %}
+                                <span class="owner-badge">
+                                    Owner
+                                </span>
+
+                            {% elif request.user in group.members.all %}
+                                <span class="member-badge">
+                                    Joined
+                                </span>
+
+                            {% else %}
+
+                                {% if group.is_private %}
+                                    {% if group.has_sent_request %}
+                                        <span class="member-badge">
+                                            Request was sent
+                                        </span>
+                                    {% else %}
+                                    <a href="{% url 'join-group' group.id %}" class="join-btn">
+                                        Request to Join
+                                    </a>
+                                    {% endif %}
+                                {% else %}
+                                    <a href="{% url 'join-group' group.id %}" class="join-btn">
+                                        Join Group
+                                    </a>
+                                {% endif %}
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-groups">
+
+            <i class="fas fa-users"></i>
+
+            <h3>No Groups Found</h3>
+
+            <p>Be the first to create a group and build a community.</p>
+
+            <a href="{% url 'create-group' %}" class="create-group-btn">
+                Create Your First Group
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+
+<style>
+
+    .groups-container{
+    width: 100%;
+    max-width: 1200px;
+    margin: 30px auto;
+}
+
+/* Header */
+
+.groups-header{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+.groups-header h2{
+    font-size: 30px;
+    color: #222;
+    margin-bottom: 8px;
+}
+
+.groups-header p{
+    color: #777;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.create-group-btn{
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 22px;
+    background: #1877f2;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: .3s;
+}
+
+.create-group-btn:hover{
+    background: #166fe5;
+}
+
+/* Grid */
+
+.groups-grid{
+    display: grid;
+    grid-template-columns: repeat(auto-fill,minmax(330px,1fr));
+    gap: 25px;
+}
+
+/* Card */
+
+.group-card{
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,.08);
+    transition: .3s;
+}
+
+.group-card:hover{
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,.15);
+}
+
+/* Image */
+
+.group-image{
+    display: block;
+    overflow: hidden;
+}
+
+.group-image img{
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    transition: .35s;
+}
+
+.group-card:hover .group-image img{
+    transform: scale(1.05);
+}
+
+/* Content */
+
+.group-content{
+    padding: 20px;
+}
+
+.group-content h3{
+    margin-bottom: 15px;
+}
+
+.group-content h3 a{
+    color: #222;
+    text-decoration: none;
+    transition: .2s;
+}
+
+.group-content h3 a:hover{
+    color: #1877f2;
+}
+
+/* Meta */
+
+.group-meta{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.group-meta span{
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #666;
+    font-size: 14px;
+}
+
+.group-meta i{
+    color: #1877f2;
+}
+
+/* Description */
+
+.group-description{
+    color: #555;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 20px;
+    min-height: 70px;
+}
+
+/* Buttons */
+
+.group-actions{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.view-group-btn,
+.join-btn{
+    flex: 1;
+    text-align: center;
+    padding: 11px;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: .3s;
+}
+
+.view-group-btn{
+    background: #1877f2;
+    color: #fff;
+}
+
+.view-group-btn:hover{
+    background: #166fe5;
+}
+
+.join-btn{
+    background: #e4e6eb;
+    color: #222;
+}
+
+.join-btn:hover{
+    background: #d8dade;
+}
+
+/* Badges */
+
+.owner-badge,
+.member-badge{
+    flex: 1;
+    text-align: center;
+    padding: 11px;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.owner-badge{
+    background: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeeba;
+}
+
+.member-badge{
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+/* Empty State */
+
+.empty-groups{
+    background: #fff;
+    padding: 80px 30px;
+    text-align: center;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.08);
+}
+
+.empty-groups i{
+    font-size: 70px;
+    color: #c5c5c5;
+    margin-bottom: 20px;
+}
+
+.empty-groups h3{
+    font-size: 28px;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.empty-groups p{
+    color: #777;
+    margin-bottom: 25px;
+    line-height: 1.6;
+}
+
+/* Responsive */
+
+@media (max-width:768px){
+
+    .groups-header{
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .groups-grid{
+        grid-template-columns: repeat(auto-fill,minmax(280px,1fr));
+    }
+
+    .group-image img{
+        height: 200px;
+    }
+
+    .group-actions{
+        flex-direction: column;
+    }
+
+    .view-group-btn,
+    .join-btn,
+    .owner-badge,
+    .member-badge{
+        width: 100%;
+    }
+
+}
+
+@media (max-width:480px){
+
+    .groups-container{
+        margin: 20px 10px;
+    }
+
+    .groups-grid{
+        grid-template-columns: 1fr;
+    }
+
+    .group-image img{
+        height: 190px;
+    }
+
+    .groups-header h2{
+        font-size: 24px;
+    }
+
+    .empty-groups{
+        padding: 60px 20px;
+    }
+
+}
+</style>
+
+{% endblock %}

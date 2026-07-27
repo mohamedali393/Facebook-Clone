@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Book easy tutorial - youtube chanale</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+    {% if user.is_authenticated %}
+    {% include 'partials/navbar.html' %}
+    {% endif %}
+    {% block content %}
+    {% endblock %}
+    <div id="toggle-menu" class="toggle-menu">
+        <div class="toggle-menu-inner">
+            <button class="btn-darkmode">
+                <span></span>
+            </button>
+            <div class="user-profile">
+                <div class="image-container">
+                    <img src="{{user.profile.photo.url}}" alt="">
+                </div>
+                <div>
+                    <p>{{user.full_name}}</p>
+                    <a href="{% url 'account' %}">See your profile</a>
+                </div>
+            </div>
+            <hr>
+            <div class="user-profile">
+                <span>
+                    <i class="fas fa-comments"></i>
+                </span>
+                <div>
+                    <p>Giv Feedback</p>
+                    <a href="#">Help us to improve the new design</a>
+                </div>
+            </div>
+            <hr>
+            <div class="settings-wrapper">
+                <span class="settings-icon">
+                    <i class="fas fa-cog"></i>
+                </span>
+                <a href="#">
+                    Settings and privacy
+                    <span>
+                        <i class="fas fa-chevron-down"></i>
+                    </span>
+                </a>
+            </div>
+            <div class="settings-wrapper">
+                <span class="settings-icon">
+                    <i class="fa-solid fa-circle-question"></i>
+                </span>
+                <a href="#">
+                    Help and support
+                    <span>
+                        <i class="fas fa-chevron-down"></i>
+                    </span>
+                </a>
+            </div>
+            <div class="settings-wrapper">
+                <span class="settings-icon">
+                    <i class="fas fa-moon"></i>
+                </span>
+                <a href="#">
+                    Display and Accessibility
+                    <span>
+                        <i class="fas fa-chevron-down"></i>
+                    </span>
+                </a>
+            </div>
+            <div class="settings-wrapper">
+                <span class="settings-icon">
+                    <i class="fas fa-sign-out-alt"></i>
+                </span>
+                <a href="{% url 'logout' %}">
+                    Logout
+                    <span>
+                        <i class="fas fa-chevron-down"></i>
+                    </span>
+                </a>
+            </div>
+        </div>
+    </div>
+    <footer class="footer">
+        <p>Copyright 2021 - Easy Tutorial Youtube Chanale 2024</p>
+    </footer>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/js/all.min.js" integrity="sha512-6BTOlkauINO65nLhXhthZMtepgJSghyimIalb+crKRPhvhmsCdnIuGcVbR5/aQY2A+260iC1OPy1oCdB6pSSwQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>

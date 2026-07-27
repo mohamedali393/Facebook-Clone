@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete{% endblock %}
+
+{% block content %}
+
+<div class="delete-container">
+    <div class="delete-card">
+        <div class="delete-icon">
+            <i class="fas fa-trash-alt"></i>
+        </div>
+
+        <h2>Delete Confirmation</h2>
+
+        <p>
+            Are you sure you want to delete
+            <strong>{{ object }}</strong>?
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="delete-actions">
+                <a href="{{ request.META.HTTP_REFERER|default:'/' }}" class="cancel-btn">
+                    Cancel
+                </a>
+
+                <button type="submit" class="delete-btn">
+                    Delete
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

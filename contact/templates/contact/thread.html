@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block title %}Messages{% endblock %}
+
+{% block content %}
+
+<div style="margin-top: 100px;" class="thread-container">
+    
+    <div class="thread-header">
+        <div class="thread-user">
+            <img src="{{ receiver.profile.photo.url }}" alt="">
+            <div>
+                <h3>{{ receiver.full_name }}</h3>
+                <small>@{{ receiver.username }}</small>
+            </div>
+        </div>
+    </div>
+
+    {% if thread.marketplace %}
+    <div>
+        {% with image=thread.marketplace.images.first %}
+        {% if image %}
+            <img style="display: block; margin-inline: auto;" width="90%" height="600px" src="{{ image.image.url }}" alt="{{ thread.marketplace.title }}">
+        {% endif %}
+    {% endwith %}
+    </div>
+        <div class="marketplace-chat">
+
+            <h4>{{ thread.marketplace.title }}</h4>
+            <p>${{ thread.marketplace.price }}</p>
+
+            <a href="{{ thread.marketplace.get_url }}">
+                View Item
+            </a>
+        </div>
+        {% endif %}
+
+
+    <div class="messages-container">
+
+        {% for message in contact_messages %}
+
+            {% if message.sender == request.user %}
+
+                <div class="message message-right">
+
+                    {% if message.content %}
+                        <div class="message-content">
+                            {{ message.content }}
+                        </div>
+                    {% endif %}
+
+                    {% if message.image %}
+                        <div class="message-image">
+                            <img src="{{ message.image.url }}" alt="">
+                        </div>
+                    {% endif %}
+
+                    <small>{{ message.created_at|timesince }} ago</small>
+
+                </div>
+
+            {% else %}
+
+                <div class="message message-left">
+
+                    <img class="message-avatar"
+                         src="{{ message.sender.profile.photo.url }}"
+                         alt="">
+
+                    <div>
+
+                        {% if message.content %}
+                            <div class="message-content">
+                                {{ message.content }}
+                            </div>
+                        {% endif %}
+
+                        {% if message.image %}
+                            <div class="message-image">
+                                <img src="{{ message.image.url }}" alt="">
+                            </div>
+                        {% endif %}
+
+                        <small>{{ message.created_at|timesince }} ago</small>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+        {% empty %}
+
+            <div class="empty-chat">
+                <i class="far fa-comments"></i>
+                <p>No messages yet.</p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" class="message-form">
+        {% csrf_token %}
+
+        {{ form.content }}
+
+        <label class="image-upload">
+            <input type="file" name="image" hidden>
+            <i class="far fa-image"></i>
+        </label>
+
+        <button type="submit">
+            <i class="fas fa-paper-plane"></i>
+        </button>
+
+    </form>
+
+</div>
+
+<style>
+    /* ===========================
+   Marketplace Chat Header
+=========================== */
+
+.marketplace-chat{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 18px 22px;
+    background: #fff8e6;
+    border: 1px solid #f0d98a;
+    border-radius: 10px;
+    margin: 15px 0;
+}
+
+.marketplace-chat h4{
+    margin: 0 0 5px;
+    font-size: 18px;
+    color: #222;
+}
+
+.marketplace-chat p{
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #1877f2;
+}
+
+.marketplace-chat a{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 18px;
+    background: #1877f2;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: .25s;
+    white-space: nowrap;
+}
+
+.marketplace-chat a:hover{
+    background: #166fe5;
+}
+</style>
+
+{% endblock %}

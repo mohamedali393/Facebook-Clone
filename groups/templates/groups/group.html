@@ -1,0 +1,594 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ group.name }}{% endblock %}
+
+{% block content %}
+
+<div class="group-page">
+
+    <!-- Cover -->
+    <div class="group-cover">
+        <img src="{{ group.image.url }}" alt="{{ group.name }}">
+    </div>
+
+    <!-- Group Info -->
+    <div class="group-info">
+
+        <div class="group-header">
+
+            <div>
+                <h2>{{ group.name }}</h2>
+
+                <p>
+                    <i class="fas fa-users"></i>
+                    {{ group.members.count }} Member{{ group.members.count|pluralize }}
+                </p>
+
+                <p>
+                    {% if group.is_private %}
+                        <i class="fas fa-lock"></i>
+                        Private Group
+                    {% else %}
+                        <i class="fas fa-globe"></i>
+                        Public Group
+                    {% endif %}
+                </p>
+            </div>
+
+            <div class="group-buttons">
+
+                {% if request.user == group.owner %}
+                    <a href="{% url 'edit-group' group.id %}" class="btn-primary">
+                        <i class="fas fa-edit"></i>
+                        Edit Group
+                    </a>
+
+                    <a href="{% url 'group-requests' group.id %}" class="btn-secondary">
+                        <i class="fas fa-user-clock"></i>
+                        Join Requests
+                    </a>
+
+                {% else %}
+
+                    <a href="{% url 'leave-group' group.id %}" class="btn-danger">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Leave Group
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <div class="group-description">
+            <h3>About</h3>
+            <p>{{ group.description }}</p>
+        </div>
+
+    </div>
+
+    <div class="group-content">
+
+        <!-- Left Side -->
+        <div class="group-left">
+
+            <div class="card">
+
+                <h3>Members</h3>
+
+                <div class="members-list">
+
+                    <div class="member-item">
+
+                        <img src="{{ group.owner.profile.photo.url }}" alt="">
+
+                        <div>
+                            <a href="{{ group.owner.profile.get_url }}">
+                                {{ group.owner.full_name }}
+                            </a>
+                            <small>Owner</small>
+                        </div>
+
+                    </div>
+
+                    {% for member in group.members.all %}
+
+                        {% if member != group.owner %}
+
+                            <div class="member-item">
+
+                                <img src="{{ member.profile.photo.url }}" alt="">
+
+                                <div>
+                                    <a href="{{ member.profile.get_url }}">
+                                        {{ member.full_name }}
+                                    </a>
+                                </div>
+
+                            </div>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Right Side -->
+        <div class="group-right">
+            <!-- Create Post -->
+            <div class="create-post">
+                
+                <form method="POST" enctype="multipart/form-data">
+
+                    {% csrf_token %}
+                    
+                    {{ form.content }}
+                    
+                    {{ form.image }}
+                    
+                    <button type="submit">
+                        <i class="fas fa-paper-plane"></i>
+                        Post
+                    </button>
+                    
+                </form>
+                
+            </div>
+            
+            <!-- Posts -->
+            {% include 'messages.html' %}
+
+            {% for post in posts.all %}
+
+                <div class="group-post">
+
+                    <div class="post-header">
+
+                        <img src="{{ post.user.profile.photo.url }}" alt="">
+
+                        <div>
+
+                            <a href="{{ post.user.profile.get_url }}">
+                                {{ post.user.full_name }}
+                            </a>
+
+                            <small>{{ post.created_at|timesince }} ago</small>
+
+                        </div>
+
+                    </div>
+
+                    {% if post.content %}
+                        <p class="post-content">
+                            {{ post.content }}
+                        </p>
+                    {% endif %}
+
+                    {% if post.image %}
+                        <img class="post-image"
+                             src="{{ post.image.url }}"
+                             alt="">
+                    {% endif %}
+
+                    <div class="post-footer">
+                        <form method="POST" action="{% url 'like-post-group' post.id %}">
+                            {% csrf_token %}
+                            <input hidden name="next" value="{{request.path}}" />
+                            <button style="color: #555; font-size: 18px; background-color: transparent; cursor: pointer; border: 0;" type="submit">
+                                <span>{{post.likes.all.count}}</span>
+                                <i class="far fa-thumbs-up"></i>
+                                Like
+                            </button>
+                        </form>
+
+                        <a href="{{post.get_url}}">
+                            <i class="far fa-comment"></i>
+                            Comment
+                        </a>
+
+                    </div>
+
+                </div>
+
+            {% empty %}
+
+                <div class="card">
+
+                    <h3>No Posts Yet</h3>
+
+                    <p>
+                        Be the first member to share something with the group.
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<style>
+    /* ==========================
+   Group Page
+========================== */
+
+.group-page{
+    max-width: 1200px;
+    margin: 30px auto;
+}
+
+/* Cover */
+
+.group-cover{
+    width: 100%;
+    height: 320px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08);
+}
+
+.group-cover img{
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Group Info */
+
+.group-info{
+    margin-top: 20px;
+    background: #fff;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08);
+}
+
+.group-header{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.group-header h2{
+    font-size: 32px;
+    color: #222;
+    margin-bottom: 10px;
+}
+
+.group-header p{
+    color: #666;
+    margin: 6px 0;
+}
+
+.group-header i{
+    color: #1877f2;
+    margin-right: 5px;
+}
+
+.group-buttons{
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-danger{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    padding: 11px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: .25s;
+}
+
+.btn-primary{
+    background: #1877f2;
+    color: #fff;
+}
+
+.btn-primary:hover{
+    background: #166fe5;
+}
+
+.btn-secondary{
+    background: #e4e6eb;
+    color: #222;
+}
+
+.btn-secondary:hover{
+    background: #d8dade;
+}
+
+.btn-danger{
+    background: #dc3545;
+    color: #fff;
+}
+
+.btn-danger:hover{
+    background: #bb2d3b;
+}
+
+/* About */
+
+.group-description{
+    margin-top: 25px;
+    border-top: 1px solid #eee;
+    padding-top: 20px;
+}
+
+.group-description h3{
+    margin-bottom: 12px;
+    color: #222;
+}
+
+.group-description p{
+    color: #555;
+    line-height: 1.7;
+}
+
+/* Layout */
+
+.group-content{
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 25px;
+    margin-top: 25px;
+}
+
+/* Card */
+
+.card{
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08);
+}
+
+.card h3{
+    margin-bottom: 20px;
+    color: #222;
+}
+
+/* Members */
+
+.members-list{
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.member-item{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.member-item img{
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.member-item a{
+    text-decoration: none;
+    color: #222;
+    font-weight: 600;
+}
+
+.member-item a:hover{
+    color: #1877f2;
+}
+
+.member-item small{
+    color: #777;
+    display: block;
+    margin-top: 4px;
+}
+
+/* Create Post */
+
+.create-post{
+    background: #fff;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08);
+}
+
+.create-post form{
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.create-post textarea{
+    width: 100%;
+    resize: vertical;
+    min-height: 120px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 12px;
+    outline: none;
+    font-size: 15px;
+}
+
+.create-post textarea:focus{
+    border-color: #1877f2;
+}
+
+.create-post input[type="file"]{
+    padding: 10px;
+}
+
+.create-post button{
+    align-self: flex-end;
+    border: none;
+    background: #1877f2;
+    color: #fff;
+    padding: 12px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: .25s;
+}
+
+.create-post button:hover{
+    background: #166fe5;
+}
+
+/* Post */
+
+.group-post{
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08);
+}
+
+.post-header{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.post-header img{
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.post-header a{
+    text-decoration: none;
+    color: #222;
+    font-weight: 600;
+}
+
+.post-header a:hover{
+    color: #1877f2;
+}
+
+.post-header small{
+    display: block;
+    color: #777;
+    margin-top: 4px;
+}
+
+.post-content{
+    color: #444;
+    line-height: 1.7;
+    margin-bottom: 15px;
+}
+
+.post-image{
+    width: 100%;
+    max-height: 500px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+
+/* Footer */
+
+.post-footer{
+    display: flex;
+    gap: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #eee;
+}
+
+.post-footer a{
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    color: #666;
+    font-weight: 500;
+    transition: .2s;
+}
+
+.post-footer a:hover{
+    color: #1877f2;
+}
+
+/* Responsive */
+
+@media(max-width:992px){
+
+    .group-content{
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media(max-width:768px){
+
+    .group-cover{
+        height: 220px;
+    }
+
+    .group-header{
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .group-buttons{
+        width: 100%;
+    }
+
+    .btn-primary,
+    .btn-secondary,
+    .btn-danger{
+        flex: 1;
+        justify-content: center;
+    }
+
+    .group-header h2{
+        font-size: 26px;
+    }
+
+}
+
+@media(max-width:480px){
+
+    .group-page{
+        margin: 15px;
+    }
+
+    .group-cover{
+        height: 180px;
+    }
+
+    .group-info,
+    .card,
+    .create-post,
+    .group-post{
+        padding: 15px;
+    }
+
+    .post-footer{
+        justify-content: space-around;
+    }
+
+}
+</style>
+
+{% endblock %}

@@ -1,0 +1,347 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ marketplace.title }}{% endblock %}
+
+{% block content %}
+
+<style>
+.marketplace-detail{
+    max-width:1200px;
+    margin:100px auto 40px;
+    display:grid;
+    grid-template-columns:1.3fr .9fr;
+    gap:30px;
+}
+
+.marketplace-gallery,
+.marketplace-info{
+    background:#fff;
+    border-radius:12px;
+    box-shadow:0 2px 12px rgba(0,0,0,.08);
+    overflow:hidden;
+}
+
+/* Gallery */
+
+.main-image img{
+    width:100%;
+    height:500px;
+    object-fit:cover;
+    display:block;
+}
+
+.thumbnail-images{
+    display:flex;
+    gap:10px;
+    padding:15px;
+    overflow-x:auto;
+}
+
+.thumbnail-images img{
+    width:100px;
+    height:80px;
+    border-radius:8px;
+    object-fit:cover;
+    border:2px solid transparent;
+    transition:.25s;
+    cursor:pointer;
+}
+
+.thumbnail-images img:hover{
+    border-color:#1877f2;
+}
+
+/* Info */
+
+.marketplace-info{
+    padding:30px;
+}
+
+.marketplace-title{
+    font-size:32px;
+    color:#222;
+    margin-bottom:10px;
+}
+
+.marketplace-price{
+    font-size:34px;
+    font-weight:bold;
+    color:#1877f2;
+    margin-bottom:20px;
+}
+
+.marketplace-meta{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:15px;
+    margin-bottom:25px;
+}
+
+.marketplace-meta div{
+    background:#f5f6f7;
+    padding:14px;
+    border-radius:8px;
+}
+
+.marketplace-meta span{
+    display:block;
+    font-size:13px;
+    color:#777;
+    margin-bottom:5px;
+}
+
+.marketplace-meta strong{
+    color:#222;
+}
+
+.marketplace-description{
+    border-top:1px solid #eee;
+    padding-top:20px;
+}
+
+.marketplace-description h3{
+    margin-bottom:12px;
+    color:#222;
+}
+
+.marketplace-description p{
+    line-height:1.8;
+    color:#555;
+}
+
+/* Seller */
+
+.seller-card{
+    margin-top:30px;
+    border-top:1px solid #eee;
+    padding-top:25px;
+}
+
+.seller-header{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    margin-bottom:20px;
+}
+
+.seller-header img{
+    width:70px;
+    height:70px;
+    border-radius:50%;
+    object-fit:cover;
+}
+
+.seller-header h4{
+    margin-bottom:5px;
+}
+
+.seller-header a{
+    color:#222;
+    text-decoration:none;
+}
+
+.seller-header a:hover{
+    color:#1877f2;
+}
+
+.seller-header small{
+    color:#777;
+}
+
+.seller-actions{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.contact-btn,
+.profile-btn{
+    flex:1;
+    text-align:center;
+    padding:12px;
+    border-radius:8px;
+    text-decoration:none;
+    font-weight:600;
+    transition:.25s;
+}
+
+.contact-btn{
+    background:#1877f2;
+    color:#fff;
+}
+
+.contact-btn:hover{
+    background:#166fe5;
+}
+
+.profile-btn{
+    background:#e4e6eb;
+    color:#222;
+}
+
+.profile-btn:hover{
+    background:#d8dade;
+}
+
+/* Responsive */
+
+@media(max-width:900px){
+
+    .marketplace-detail{
+        grid-template-columns:1fr;
+    }
+
+    .main-image img{
+        height:350px;
+    }
+
+}
+
+@media(max-width:600px){
+
+    .marketplace-detail{
+        margin:90px 15px 20px;
+    }
+
+    .marketplace-info{
+        padding:20px;
+    }
+
+    .marketplace-title{
+        font-size:26px;
+    }
+
+    .marketplace-price{
+        font-size:28px;
+    }
+
+    .marketplace-meta{
+        grid-template-columns:1fr;
+    }
+
+    .seller-actions{
+        flex-direction:column;
+    }
+
+    .main-image img{
+        height:250px;
+    }
+
+}
+</style>
+
+<div class="marketplace-detail">
+
+    <div class="marketplace-gallery">
+
+        <div class="main-image">
+            {% with marketplace.images.first as image %}
+                {% if image %}
+                    <img src="{{ image.image.url }}" alt="{{ marketplace.title }}">
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        {% if marketplace.images.all %}
+        <div class="thumbnail-images">
+            {% for image in marketplace.images.all %}
+                <img src="{{ image.image.url }}" alt="">
+            {% endfor %}
+        </div>
+        {% endif %}
+
+    </div>
+
+    <div class="marketplace-info">
+
+        <h1 class="marketplace-title">
+            {{ marketplace.title }}
+        </h1>
+
+        <div class="marketplace-price">
+            ${{ marketplace.price }}
+        </div>
+
+        <div class="marketplace-meta">
+
+            <div>
+                <span>Condition</span>
+                <strong>{{ marketplace.get_condition_display }}</strong>
+            </div>
+
+            <div>
+                <span>Category</span>
+                <strong>{{ marketplace.category }}</strong>
+            </div>
+
+            <div>
+                <span>Location</span>
+                <strong>{{ marketplace.location }}</strong>
+            </div>
+
+            <div>
+                <span>Listed</span>
+                <strong>{{ marketplace.created_at|timesince }} ago</strong>
+            </div>
+
+        </div>
+
+        <div class="marketplace-description">
+            <h3>Description</h3>
+            <p>{{ marketplace.description|linebreaks }}</p>
+        </div>
+
+        <div class="seller-card">
+
+            <div class="seller-header">
+
+                <img src="{{ marketplace.seller.profile.photo.url }}" alt="">
+
+                <div>
+                    <h4>
+                        <a href="{{ marketplace.seller.profile.get_url }}">
+                            {{ marketplace.seller.full_name }}
+                        </a>
+                    </h4>
+
+                    <small>Marketplace Seller</small>
+                </div>
+
+            </div>
+
+            <div class="seller-actions">
+
+                <a href="{% url 'create-thread-marketplace' marketplace.id %}" class="contact-btn">
+                    <i class="fas fa-comment"></i>
+                    Message Seller
+                </a>
+
+                <a href="{{ marketplace.seller.profile.get_url }}" class="profile-btn">
+                    <i class="fas fa-user"></i>
+                    View Profile
+                </a>
+
+    
+                {% if marketplace.seller == request.user %}
+                    <a href="{% url 'update-marketplace' marketplace.id %}" class="profile-btn">
+                        <i class="fas fa-edit"></i>
+                        Edit
+                    </a>
+                    <a href="{% url 'delete-marketplace' marketplace.id %}" class="profile-btn">
+                        <i class="fas fa-trash"></i>
+                        Delete
+                    </a>
+                {% endif %}
+                <!-- <div style="display: block;">
+                </div> -->
+
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

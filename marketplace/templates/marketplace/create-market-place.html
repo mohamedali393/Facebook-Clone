@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if object %}
+        Update
+    {% else %}
+        Create
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+
+<div style="margin-top: 100px;" class="form-page">
+    <div class="form-card">
+
+        <div class="form-header">
+            <h2>
+                {% if object %}
+                    Update
+                {% else %}
+                    Create
+                {% endif %}
+            </h2>
+        </div>
+
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="alert {{ message.tags }}">
+                        {{ message }}
+                        <button
+                            type="button"
+                            class="btn-close"
+                            onclick="this.parentElement.remove();"
+                        >
+                            &times;
+                        </button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {% for field in form %}
+
+                <div class="form-group">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small class="help-text">
+                            {{ field.help_text }}
+                        </small>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <p class="field-error">
+                            {{ error }}
+                        </p>
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+            <label>Images</label>
+            <input class="input" type="file" name="images" multiple>
+
+            {% if form.non_field_errors %}
+                <div class="field-error">
+                    {% for error in form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="form-actions">
+                <button type="submit" class="btn-submit">
+                    {% if object %}
+                        Update
+                    {% else %}
+                        Create
+                    {% endif %}
+                </button>
+
+                <a href="javascript:history.back()" class="btn-cancel">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="login-page">
+    <div class="login-container">
+
+        <!-- Left Side -->
+        <div class="login-left">
+            <h1 class="logo">facebook</h1>
+            <p>
+                Facebook helps you connect and share with the people in your life.
+            </p>
+        </div>
+
+        <!-- Right Side -->
+        <div class="login-right">
+            <div class="login-card">
+
+                <!-- {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert {{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %} -->
+
+                {% include 'messages.html' %}
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        <input
+                            type="text"
+                            name="username"
+                            placeholder="Email address or username"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <input
+                            type="password"
+                            name="password"
+                            placeholder="Password"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="btn-login">
+                        Log In
+                    </button>
+
+                    <a href="#" class="forgot-password">
+                        Forgotten password?
+                    </a>
+
+                    <hr>
+
+                    <a href="{% url 'register' %}" class="btn-create-account">
+                        Create new account
+                    </a>
+                </form>
+            </div>
+
+            <p class="create-page">
+                <a href="#"><strong>Create a Page</strong></a>
+                for a celebrity, brand or business.
+            </p>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

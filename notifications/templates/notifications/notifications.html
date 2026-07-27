@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+
+<div class="notifications-container">
+
+    <div class="notifications-header">
+        <h2>Notifications</h2>
+    </div>
+
+    {% if notifications %}
+
+        <div class="notifications-list">
+
+            {% for notification in notifications %}
+                <a href="{% url 'notification-redirect' notification.id %}" class="notification-link">
+                    <div class="notification-card {% if not notification.user_has_seen %}unread{% endif %}">
+
+                        <div class="notification-image">
+                            <img src="{{ notification.sender.profile.photo.url }}" alt="">
+                        </div>
+
+                        <div class="notification-content">
+
+                            {% if notification.notification_type == 1 %}
+                                <p>
+                                    <strong>{{ notification.sender.full_name }}</strong>
+                                    liked your post.
+                                </p>
+
+                            {% elif notification.notification_type == 2 %}
+                                <p>
+                                    <strong>{{ notification.sender.full_name }}</strong>
+                                    commented on your post.
+                                </p>
+
+                            {% elif notification.notification_type == 3 %}
+                                <p>
+                                    <strong>{{ notification.sender.full_name }}</strong>
+                                    sent you a friend request.
+                                </p>
+
+                                {% if notification.friend_request %}
+                                    <div class="notification-actions">
+                                        <a href="{% url 'accept-friend-request' notification.friend_request.id %}" class="accept-btn">
+                                            Accept
+                                        </a>
+
+                                        <a href="{% url 'reject-friend-request' notification.friend_request.id %}" class="reject-btn">
+                                            Reject
+                                        </a>
+                                    </div>
+                                {% endif %}
+
+                            {% elif notification.notification_type == 4 %}
+                                <p>
+                                    <strong>{{ notification.sender.full_name }}</strong>
+                                    accepted your friend request.
+                                </p>
+
+                            {% elif notification.notification_type == 5 %}
+                                <p>
+                                    <strong>{{ notification.sender.full_name }}</strong>
+                                    shared your post.
+                                </p>
+
+                            {% elif notification.notification_type == 6 %}
+                                <p>
+                                    <strong>{{ notification.sender.full_name }}</strong>
+                                    Required Joining your group
+                                </p>
+
+                            {% elif notification.notification_type == 6 %}
+                                <p>
+                                    <strong>{{ notification.sender.full_name }}</strong>
+                                    Accept your joining group request
+                                </p>
+
+                            {% endif %}
+
+                            <small>{{ notification.created_at|timesince }} ago</small>
+
+                        </div>
+
+                    </div>
+                </a>
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-notifications">
+            <i class="fas fa-bell-slash"></i>
+            <h3>No Notifications</h3>
+            <p>You don't have any notifications yet.</p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

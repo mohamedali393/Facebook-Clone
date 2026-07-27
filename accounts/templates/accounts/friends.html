@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}My Friends{% endblock %}
+
+{% block content %}
+
+<div class="friends-container">
+
+    <div class="friends-header">
+        <div>
+            <h2>My Friends</h2>
+            <p>{{ friends.count }} Friend{{ friends.count|pluralize }}</p>
+        </div>
+    </div>
+
+    {% if friends %}
+
+        <div class="friends-grid">
+
+            {% for friend in friends %}
+
+                <div class="friend-card">
+
+                    <a href="{{ friend.profile.get_url }}" class="friend-image">
+                        <img src="{{ friend.profile.photo.url }}" alt="{{ friend.full_name }}">
+                    </a>
+
+                    <div class="friend-info">
+                        <h3>
+                            <a href="{{ friend.profile.get_url }}">
+                                {{ friend.full_name }}
+                            </a>
+                        </h3>
+
+                        {% if friend.profile.headline %}
+                            <p>{{ friend.profile.headline }}</p>
+                        {% endif %}
+
+                        <div class="friend-actions">
+
+                            <a href="{{ friend.profile.get_url }}" class="profile-btn">
+                                <i class="fas fa-user"></i>
+                                View Profile
+                            </a>
+
+                            <a href="{% url 'create-thread' friend.id %}" class="message-btn">
+                                <i class="fas fa-comment-dots"></i>
+                                Message
+                            </a>
+
+                        </div>
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-friends">
+
+            <i class="fas fa-user-friends"></i>
+
+            <h3>No Friends Yet</h3>
+
+            <p>You haven't added any friends yet.</p>
+
+            <a href="{% url 'search' %}" class="find-friends-btn">
+                Find Friends
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,285 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="profile-container">
+    <img src="{{profile.image_cover.url}}" alt="">
+    <div class="profile-container-row">
+        <div class="profile-container-left">
+            <img class="banner-profile" src="{{profile.photo.url}}" alt="">
+            <div>
+                <h3>{{profile.user.full_name}}</h3>
+                <p>{{profile.user.friends.all.count}} Friends - 20 Mutups</p>
+                {% for friend in sub_friends %}
+                <img src="{{friend.profile.photo.url}}" alt="">
+                {% endfor %}
+            </div>
+        </div>
+        <div class="profile-container-right">
+        {% if request.user != profile.user %}
+            {% if is_friend %}
+                <button disabled>Friends</button>
+
+            {% elif friend_request_sent %}
+                <button disabled>Friend Request Sent</button>
+
+            {% elif friend_request_received %}
+                {% if friend_request %}
+                    <a href="{% url 'accept-friend-request' friend_request.id %}">
+                        Accept Friend Request
+                    </a>
+
+                    <a href="{% url 'reject-friend-request' friend_request.id %}">
+                        Reject Friend Request
+                    </a>
+                {% endif %}
+
+            {% else %}
+
+            <form style="display: inline-block;" method="POST" action="{% url 'send-friend-request' profile.user.id %}">
+                {% csrf_token %}
+                <button type="submit">
+                    <span>
+                        <i class="fas fa-user-plus"></i>
+                    </span>
+                    Friend
+                </button>
+            </form>
+            {% endif %}
+            <a href="{% url 'create-thread' profile.user.id %}">
+                <span>
+                    <i class="fas fa-comments"></i> 
+                </span>
+                Message
+            </a>
+            {% else %}
+            <a style="background-color: #1876f2; color: #fff;" href="{% url 'update-profile' %}">
+                <span>
+                    <i class="fas fa-pencil"></i>
+                </span>
+                Update Profile
+            </a>
+            {% endif %}
+            <br>
+            <a href="#">
+                <i class="fas fa-ellipsis-h"></i>
+            </a>
+        </div>
+    </div>
+    <div class="info-container">
+        <div class="profile-info">
+            <div class="intro">
+                <h3>Intro</h3>
+                <p>Believe in your self and you can do unbelievable things <i class="far fa-face-smile"></i></p>
+                <hr>
+                <ul>
+                    <li>
+                        <span>
+                            <i class="fas fa-briefcase"></i>
+                        </span>
+                        Works As {{profile.work}}
+                    </li>
+                    <li>
+                        <span>
+                            <i class="fas fa-user-graduate"></i>
+                        </span>
+                        Graduated from {{profile.university}}
+                    </li>
+                    <li>
+                        <span>
+                            <i class="fas fa-user-graduate"></i>
+                        </span>
+                        Studied {{profile.study}}
+                    </li>
+                    <li>
+                        <span>
+                            <i class="fas fa-home"></i>
+                        </span>
+                        Lives in {{profile.location}}
+                    </li>
+                    <li>
+                        <span>
+                            <i class="fas fa-map-marker-alt"></i>
+                        </span> 
+                        From {{profile.city}} {{profile.country}}
+                    </li>
+                </ul>
+            </div>
+            <div class="intro">
+                <div class="intro-title">
+                    <h3>Your Photos</h3>
+                    {% if profile.user == request.user %}
+                    <a href="{% url 'photos' %}">All Photos</a>
+                    {% endif %}
+                </div>
+                <div class="intro-images">
+                    {% for photo in photos %}
+                    <div>
+                        <img src="{{photo.image.url}}" alt="">
+                    </div>
+                    {% empty %}
+                    <p>No, Photos</p>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="intro">
+                <div class="intro-title">
+                    <h3>Your Friends</h3>
+                    {% if profile.user == request.user %}
+                    <a href="{% url 'friends' %}">All Friends</a>
+                    {% endif %}
+                </div>
+                <p class="mutual-count">120 (10 mutual)</p>
+                <div class="friends-images">
+                    {% for friend in friends %}
+                    <div>
+                        <img src="{{friend.profile.photo.url}}" alt="">
+                        <p>{{friend.full_name}}</p>
+                    </div>
+                    {% empty %}
+                    <p>No, Friend</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <div class="post-info">
+            {% if profile.user == request.user %}
+            <div class="write-post-container">
+                <div class="user-profile">
+                    <div class="image-container">
+                        <img src="{{profile.photo.url}}" alt="">
+                    </div>
+                    <div>
+                        <p>{{profile.user.full_name}}</p>
+                        <small>Public <i class="fa-solid fa-caret-down"></i></small>
+                    </div>
+                </div>
+                <div class="post-input-container">
+                    <textarea placeholder="What's on your mind Mohamed Ali ?" rows="3"></textarea>
+                </div>
+                <div class="post-input-icons">
+                    <a href="#">
+                        <span>
+                            <i class="fas fa-video"></i>
+                        </span>
+                        Live Video
+                    </a>
+                    <a href="#">
+                        <span>
+                            <i class="fas fa-camera"></i>
+                        </span>
+                        Photo Video
+                    </a>
+                    <a href="#">
+                        <span>
+                            <i class="fa-regular fa-face-smile"></i>
+                        </span>
+                        Feeling Activity
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+            {% for post in posts %}
+            <div class="post-container">
+                <div class="post-raw">
+                    <div class="user-profile">
+                        <div class="image-container">
+                            <img src="{{post.user.profile.photo.url}}" alt="">
+                        </div>
+                        <div>
+                            <p>{{post.user.full_name}} {% if post.shared_post and post.shared_post.user != post.user %} && {{post.shared_post.user.full_name}}{% endif %}</p>
+                            <span>{{post.created_at}}{% if post.shared_post %} {{post.shared_post.created_at}} {% endif %}</span>
+                        </div>
+                    </div>
+                    {% if request.user == post.user %}
+                    <div class="more-icon-wrapper">
+                        <span onclick="toggleId1('menu-{{post.id}}')" style="cursor: pointer;">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </span>
+
+                        <div id="menu-{{post.id}}" class="post-menu">
+                            <a href="{% url 'update-post' post.id %}">
+                                <i class="fas fa-edit"></i>
+                                Edit Post
+                            </a>
+
+                            <a href="{% url 'delete-post' post.id %}">
+                                <i class="fas fa-trash"></i>
+                                Delete
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                <p class="post-text">{{post.content}}</p>
+                {% if post.shared_post %}
+                <p class="post-text">{{post.shared_post.content}}</p>
+                {% endif %}
+                {% if post.image %}
+                <img src="{{post.image.url}}" alt="">
+                {% endif %}
+                {% if post.shared_post.image %}
+                <img src="{{post.shared_post.image.url}}" alt="">
+                {% endif %}
+                <div class="post-raw">
+                    <div class="left-wrapper">
+                        <form method="POST" action="{% url 'like-post' post.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{request.path}}" />
+                            <button style="color: #555; font-size: 18px; cursor: pointer; background-color: transparent; border: none;" href="#">
+                                <span>
+                                    <i class="fas fa-thumbs-up"></i>
+                                </span>
+                                {{post.likes.count}}
+                            </button>
+                        </form>
+                        <a href="{{post.get_url}}">
+                            <span>
+                                <i class="fas fa-comments"></i>
+                            </span>
+                            {{post.comment_set.all.count}}
+                        </a>
+                        <div style="cursor: pointer;" onclick="toggleId('share-{{post.id}}')">
+                            <span>
+                                <i class="fas fa-share"></i>
+                            </span>
+                            {{post.shares.count}}
+                        </div>
+                    </div>
+                    <div class="right-wrapper">
+                        <img src="{{post.user.profile.photo.url}}" alt="">
+                        <i class="fa-solid fa-caret-down"></i>
+                    </div>
+                </div>
+                <form id="share-{{post.id}}" class="hidden" action="{% url 'share-post' post.id %}" method="POST">
+                    {% csrf_token %}
+                    {{share_form.as_p}}
+                    <button style="background-color: #166fe5; color: #fff; border: 0; cursor: pointer; padding: 5px 15px;">Submit</button>
+                </form>
+            </div>
+            {% empty %}
+            <div class="post-raw">
+                <p>No, Posts</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleId(id){
+        document.getElementById(`${id}`).classList.toggle('hidden');
+    }
+
+    function toggleId1(id){
+        document.getElementById(`${id}`).classList.toggle('active');
+    }
+
+    document.getElementById('story-image').addEventListener('change',function(e){
+        if(e.target.files.length > 0){
+            this.form.submit();
+        }
+    })
+</script>
+
+{% endblock %}

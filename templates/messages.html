@@ -1,0 +1,15 @@
+{% if messages %}
+<div class="messages">
+    {% for message in messages %}
+    <div style="display: flex; justify-content: space-between; align-items: center;" {% if message.tags %} class="alert {{ message.tags }}"{% endif %}>
+        {% if message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}Important: {% endif %}
+        {{ message }}
+        <button onclick="this.parentElement.remove();" class="btn-close">
+            <span>
+                &times;
+            </span>
+        </button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}

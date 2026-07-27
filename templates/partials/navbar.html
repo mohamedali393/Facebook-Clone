@@ -1,0 +1,37 @@
+<nav class="nav">
+    <div class="nav-left">
+        <div class="logo">
+            <a href="{% url 'index' %}">Social Book</a>
+        </div>
+        <ul>
+            <li>
+                <a style="color: #fff;" href="{% url 'notifications' %}">
+                    <i class="far fa-bell"></i>
+                </a>
+            </li>
+            <li>
+                <a style="text-decoration: none; color: #fff;" href="{% url 'my-threads' %}">
+                    <i class="far fa-envelope"></i>
+                </a>
+            </li>
+            <li>
+                <a style="text-decoration: none; color: #fff;" href="{% url 'mymarketplace-items' %}">
+                    <i class="fas fa-video"></i>
+                </a>
+            </li>
+        </ul>
+    </div>
+    <div class="nav-right">
+        <form action="{% url 'search' %}" class="search-box">
+            <button style="background-color: transparent;border: 0; cursor: pointer; padding: 8px;">
+                <span class="search-icon">
+                    <i class="fas fa-search"></i>
+                </span>
+            </button>
+            <input name="query" type="text" placeholder="Search...">
+        </form>
+        <div id="profile" class="nav-user-icon online">
+            <img src="{{user.profile.photo.url}}" alt="">
+        </div>
+    </div>
+</nav>

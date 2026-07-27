@@ -1,0 +1,472 @@
+{% extends 'base.html' %}
+
+{% block title %}Group Post{% endblock %}
+
+{% block content %}
+
+<div style="margin-top: 100px !important;" class="group-post-detail">
+
+    <div class="group-post-card">
+
+        <!-- Post Header -->
+        <div class="post-header">
+
+            <div class="post-user">
+                <a href="{{ post.user.profile.get_url }}">
+                    <img src="{{ post.user.profile.photo.url }}" alt="{{ post.user.full_name }}">
+                </a>
+
+                <div>
+                    <h3>
+                        <a href="{{ post.user.profile.get_url }}">
+                            {{ post.user.full_name }}
+                        </a>
+                    </h3>
+
+                    <small>
+                        {{ post.created_at|timesince }} ago
+                        •
+                        <a href="{{ post.group.get_url }}">
+                            {{ post.group.name }}
+                        </a>
+                    </small>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Content -->
+        <div class="post-body">
+
+            <p>{{ post.content }}</p>
+
+            {% if post.image %}
+                <img class="post-image" src="{{ post.image.url }}" alt="">
+            {% endif %}
+
+        </div>
+
+        <!-- Actions -->
+        <div class="post-actions">
+
+            <form style="display: inline-block;margin-left: auto !important; justify-self: center;" method="POST" action="{% url 'like-post-group' post.id %}">
+                {% csrf_token %}
+                <input hidden name="next" value="{{request.path}}" />
+                <button style="color: #555; font-size: 18px; margin-block-start: auto; background-color: transparent; cursor: pointer; border: 0;" type="submit">
+                    <span>{{post.likes.all.count}}</span>
+                    <i class="far fa-thumbs-up"></i>
+                    Like
+                </button>
+            </form>
+
+            <a href="#comments">
+                <i class="far fa-comment"></i>
+                {{ comments.count }} Comment{{ post.comments.count|pluralize }}
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- Comment Form -->
+
+    <div class="comment-box">
+
+        <h3>Leave a Comment</h3>
+
+        <form method="POST" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            {% for field in form %}
+
+                <div class="form-group">
+
+                    {{ field.label_tag }}
+
+                    {{ field }}
+
+                    {% if field.errors %}
+                        <small class="field-error">
+                            {{ field.errors }}
+                        </small>
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+            <button type="submit" class="comment-btn">
+                <i class="fas fa-paper-plane"></i>
+                Comment
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- Comments -->
+
+    <div id="comments" class="comments-section">
+
+        <h3>
+            Comments ({{ comments.count }})
+        </h3>
+
+        {% for comment in comments.all %}
+
+            <div class="comment-card">
+
+                <div class="comment-user">
+
+                    <a href="{{ comment.user.profile.get_url }}">
+                        <img src="{{ comment.user.profile.photo.url }}" alt="">
+                    </a>
+
+                    <div>
+
+                        <h4>
+                            <a href="{{ comment.user.profile.get_url }}">
+                                {{ comment.user.full_name }}
+                            </a>
+                        </h4>
+
+                        <small>
+                            {{ comment.created_at|timesince }} ago
+                        </small>
+
+                    </div>
+
+                </div>
+
+                <div class="comment-content">
+
+                    <p>{{ comment.content }}</p>
+
+                    {% if comment.image %}
+                        <img src="{{ comment.image.url }}" alt="">
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty-comments">
+
+                <i class="far fa-comments"></i>
+
+                <h3>No Comments Yet</h3>
+
+                <p>Be the first person to comment on this post.</p>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+
+<style>
+
+    /* ==========================
+   Group Post Detail
+========================== */
+
+.group-post-detail{
+    max-width: 900px;
+    margin: 30px auto;
+}
+
+/* ==========================
+   Post Card
+========================== */
+
+.group-post-card{
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08);
+    overflow: hidden;
+    margin-bottom: 25px;
+}
+
+/* Header */
+
+.post-header{
+    padding: 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.post-user{
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.post-user img{
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.post-user h3{
+    margin-bottom: 4px;
+}
+
+.post-user h3 a{
+    color: #222;
+    text-decoration: none;
+    font-size: 18px;
+}
+
+.post-user h3 a:hover{
+    color: #1877f2;
+}
+
+.post-user small{
+    color: #777;
+    font-size: 14px;
+}
+
+.post-user small a{
+    color: #1877f2;
+    text-decoration: none;
+}
+
+/* Body */
+
+.post-body{
+    padding: 20px;
+}
+
+.post-body p{
+    line-height: 1.8;
+    color: #444;
+    margin-bottom: 20px;
+    white-space: pre-wrap;
+}
+
+.post-image{
+    width: 100%;
+    border-radius: 10px;
+    max-height: 550px;
+    object-fit: cover;
+}
+
+/* Actions */
+
+.post-actions{
+    display: flex;
+    justify-content: space-around !important;
+    border-top: 1px solid #eee;
+    align-items: center;
+    text-align: center;
+    margin-inline: auto;
+}
+
+.post-actions a{
+    flex: 1;
+    text-align: center;
+    padding: 14px;
+    color: #555;
+    text-decoration: none;
+    font-weight: 600;
+    transition: .25s;
+}
+
+.post-actions a:hover{
+    background: #f5f5f5;
+    color: #1877f2;
+}
+
+.post-actions i{
+    margin-right: 6px;
+}
+
+/* ==========================
+   Comment Form
+========================== */
+
+.comment-box{
+    background: #fff;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08);
+}
+
+.comment-box h3{
+    margin-bottom: 20px;
+    color: #222;
+}
+
+.comment-box form{
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.comment-box textarea{
+    width: 100%;
+    min-height: 120px;
+    resize: vertical;
+}
+
+.comment-btn{
+    align-self: flex-end;
+    border: none;
+    background: #1877f2;
+    color: #fff;
+    padding: 12px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: .25s;
+}
+
+.comment-btn:hover{
+    background: #166fe5;
+}
+
+/* ==========================
+   Comments
+========================== */
+
+.comments-section{
+    background: #fff;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08);
+}
+
+.comments-section h3{
+    margin-bottom: 25px;
+    color: #222;
+}
+
+.comment-card{
+    padding: 20px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.comment-card:last-child{
+    border-bottom: none;
+}
+
+.comment-user{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.comment-user img{
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.comment-user h4{
+    margin-bottom: 4px;
+}
+
+.comment-user h4 a{
+    color: #222;
+    text-decoration: none;
+}
+
+.comment-user h4 a:hover{
+    color: #1877f2;
+}
+
+.comment-user small{
+    color: #888;
+}
+
+.comment-content{
+    margin-left: 62px;
+}
+
+.comment-content p{
+    line-height: 1.7;
+    color: #444;
+    margin-bottom: 12px;
+}
+
+.comment-content img{
+    width: 100%;
+    max-width: 400px;
+    border-radius: 10px;
+    display: block;
+}
+
+/* Empty */
+
+.empty-comments{
+    text-align: center;
+    padding: 60px 20px;
+}
+
+.empty-comments i{
+    font-size: 60px;
+    color: #c5c5c5;
+    margin-bottom: 15px;
+}
+
+.empty-comments h3{
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.empty-comments p{
+    color: #777;
+}
+
+/* Responsive */
+
+@media(max-width:768px){
+
+    .group-post-detail{
+        margin: 15px;
+    }
+
+    .post-user{
+        align-items: flex-start;
+    }
+
+    .comment-content{
+        margin-left: 0;
+    }
+
+    .comment-btn{
+        width: 100%;
+    }
+
+    .post-actions{
+        flex-direction: column;
+    }
+
+    .post-actions a{
+        border-top: 1px solid #eee;
+    }
+
+    .comment-user{
+        align-items: flex-start;
+    }
+
+    .comment-content img{
+        max-width: 100%;
+    }
+
+}
+</style>
+
+{% endblock %}

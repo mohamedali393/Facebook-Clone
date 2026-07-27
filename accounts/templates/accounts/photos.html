@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}My Photos{% endblock %}
+
+{% block content %}
+
+<div class="photos-container">
+
+    <div class="photos-header">
+        <div>
+            <h2>My Photos</h2>
+            <p>{{ photos.count }} Photo{{ photos.count|pluralize }}</p>
+        </div>
+
+        <a href="{% url 'create-photo' %}" class="upload-photo-btn">
+            <i class="fas fa-plus"></i>
+            Upload Photo
+        </a>
+    </div>
+
+    {% include 'messages.html' %}
+
+    {% if photos %}
+
+        <div class="photos-grid">
+
+            {% for photo in photos %}
+
+                <div class="photo-card">
+
+                    <a href="{{ photo.image.url }}" target="_blank">
+                        <img src="{{ photo.image.url }}" alt="Photo">
+                    </a>
+
+                    <div class="photo-info">
+                        <small>{{ photo.created_at|date:"M d, Y" }}</small>
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-photos">
+            <i class="fas fa-images"></i>
+            <h3>No Photos Yet</h3>
+            <p>You haven't uploaded any photos.</p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

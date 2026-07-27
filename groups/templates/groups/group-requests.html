@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Group Join Requests{% endblock %}
+
+{% block content %}
+
+<div class="requests-container">
+
+    <div class="requests-header">
+        <div>
+            <h2>Group Join Requests</h2>
+            <p>{{ group_requests.count }} Pending Request{{ group_requests.count|pluralize }}</p>
+        </div>
+    </div>
+
+    {% if group_requests %}
+
+        <div class="requests-list">
+
+            {% for request in group_requests %}
+
+                <div class="request-card">
+
+                    <div class="request-user">
+
+                        <a href="{{ request.user.profile.get_url }}">
+                            <img src="{{ request.user.profile.photo.url }}"
+                                 alt="{{ request.user.full_name }}">
+                        </a>
+
+                        <div>
+
+                            <h3>
+                                <a href="{{ request.user.profile.get_url }}">
+                                    {{ request.user.full_name }}
+                                </a>
+                            </h3>
+
+                            {% if request.user.profile.headline %}
+                                <p>{{ request.user.profile.headline }}</p>
+                            {% endif %}
+
+                            <small>
+                                Requested {{ request.created_at|timesince }} ago
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                    <div class="request-actions">
+
+                        <a href="{% url 'accept-group-request' request.id %}"
+                           class="accept-btn">
+                            <i class="fas fa-check"></i>
+                            Accept
+                        </a>
+
+                        <a href="{% url 'reject-group-request' request.id %}"
+                           class="reject-btn">
+                            <i class="fas fa-times"></i>
+                            Reject
+                        </a>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-requests">
+
+            <i class="fas fa-user-clock"></i>
+
+            <h3>No Pending Requests</h3>
+
+            <p>There are currently no users waiting to join this group.</p>
+
+            <a href="{% url 'groups' %}" class="back-btn">
+                <i class="fas fa-arrow-left"></i>
+                Back to Groups
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

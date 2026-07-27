@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}Search{% endblock %}
+
+{% block content %}
+
+<div class="search-page">
+
+    <div class="search-header">
+        <h2>Search Results</h2>
+
+        <form method="GET" action="{% url 'search' %}" class="search-form">
+            <input
+                type="text"
+                name="query"
+                value="{{ request.GET.query }}"
+                placeholder="Search people..."
+            >
+            <button type="submit">
+                <i class="fas fa-search"></i>
+            </button>
+        </form>
+    </div>
+
+    {% if profiles %}
+
+        <div class="profile-list">
+
+            {% for profile in profiles %}
+
+            <div class="profile-card">
+
+                <div class="profile-left">
+
+                    <img src="{{ profile.photo.url }}" alt="{{ profile.user.full_name }}">
+
+                    <div class="profile-info">
+
+                        <h3>
+                            <a href="{{ profile.get_url }}">
+                                {{ profile.user.full_name }}
+                            </a>
+                        </h3>
+
+                        <p>@{{ profile.user.username }}</p>
+
+                        {% if profile.city or profile.country %}
+                        <small>
+                            <i class="fas fa-map-marker-alt"></i>
+                            {{ profile.city }}{% if profile.city and profile.country %}, {% endif %}{{ profile.country }}
+                        </small>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                <div class="profile-right">
+
+                    <a href="{{ profile.get_url }}" class="view-profile-btn">
+                        View Profile
+                    </a>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-search">
+
+            <i class="fas fa-search"></i>
+
+            <h3>No profiles found</h3>
+
+            <p>Try searching with another name or username.</p>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
