@@ -4127,6 +4127,7 @@ select.input {
 /* Profile Container */
 
 @media screen and (max-width: 57.7em) {
+
     .profile-container {
         padding: 15px 5%;
         flex-wrap: wrap;
@@ -4215,7 +4216,15 @@ select.input {
     }
 }
 
+@media screen and (max-width: 37.5em) {
+    .toggle-menu {
+        width: calc(100% - 1.5rem);
+        margin-inline: auto;
+    }
+}
+
 @media screen and (max-width: 18.75em) {
+
     .intro-images {
         grid-template-columns: repeat(1, minmax(80px,1fr));
         gap: 10px;
